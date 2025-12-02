@@ -21,6 +21,8 @@ public class LatencyStatistics
         if(_counter % _sampleRate != 0) 
             return;
         var ts = BinaryPrimitives.ReadUInt64LittleEndian(data);
+        if(ts == TimestampUtils.UndefTimestamp)
+            return;
         var dt = TimestampUtils.UnixNanoToDateTime(ts);
         _latencies.Add(DateTime.UtcNow - dt);
     }

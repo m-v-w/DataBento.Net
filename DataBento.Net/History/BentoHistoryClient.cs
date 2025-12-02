@@ -39,29 +39,29 @@ public class BentoHistoryClient
     }
 
     public async Task<(Metadata metadata, List<object> records)> TimeSeriesGetRange(string dataset, SchemaId schema, 
-        DateOnly start, DateOnly? end = null, string? symbols = null, SymbolType? symbolTypeIn = null,
-        SymbolType? symbolTypeOut = null, int? limit = null, CancellationToken cancellationToken = default)
+        DateTime start, DateTime? end = null, string? symbols = null, SymbolType? symbolTypeIn = null,
+        int? limit = null, CancellationToken cancellationToken = default)
     {
-        //if(start.Kind != DateTimeKind.Utc)
-            //throw new ArgumentException("start must be in UTC", nameof(start));
-        //if(end.HasValue && end.Value.Kind != DateTimeKind.Utc)
-            //throw new ArgumentException("end must be in UTC", nameof(end));
+        if(start.Kind != DateTimeKind.Utc)
+            throw new ArgumentException("start must be in UTC", nameof(start));
+        if(end.HasValue && end.Value.Kind != DateTimeKind.Utc)
+            throw new ArgumentException("end must be in UTC", nameof(end));
         using var httpClient = _httpClientFactory.CreateClient(HttpClientName);
         var parameters = new List<KeyValuePair<string, string>>()
         {
             new ("dataset", dataset),
-            new ("start", start.ToString("yyyy-MM-dd")), 
+            new ("start", FormatDateTime(start, end == null)), 
             new ("schema", EnumSerializer<SchemaId>.ToString(schema)),
             new ("encoding", "dbn"),
         };
         if (end.HasValue)
-            parameters.Add(new ("end", end.Value.ToString("yyyy-MM-dd")));
+            parameters.Add(new ("end", FormatDateTime(end.Value)));
         if (!string.IsNullOrEmpty(symbols))
             parameters.Add(new ("symbols", symbols));
         if(symbolTypeIn.HasValue)
             parameters.Add(new ("stype_in", EnumSerializer<SymbolType>.ToString(symbolTypeIn.Value)));
-        if(symbolTypeOut.HasValue)
-            parameters.Add(new ("stype_out", EnumSerializer<SymbolType>.ToString(symbolTypeOut.Value)));
+        //if(symbolTypeOut.HasValue)
+            //parameters.Add(new ("stype_out", EnumSerializer<SymbolType>.ToString(symbolTypeOut.Value)));
         if(limit.HasValue)
             parameters.Add(new ("limit", limit.Value.ToString()));
         using var request = new HttpRequestMessage(HttpMethod.Post, "v0/timeseries.get_range");
@@ -81,5 +81,11 @@ public class BentoHistoryClient
         response.EnsureSuccessStatusCode();
         return await response.Content.ReadFromJsonAsync<HistoryMetadataField[]>(cancellationToken) 
             ?? throw new InvalidDataException("Failed to deserialize response");
+    }
+    private static string FormatDateTime(DateTime dt, bool dateOnly = false)
+    {
+        if(dateOnly)
+            return dt.ToString("yyyy-MM-dd");
+        return dt.ToString("yyyy-MM-ddTHH:mm:ss");
     }
 }

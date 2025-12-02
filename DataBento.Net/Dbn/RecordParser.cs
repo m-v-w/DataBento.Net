@@ -21,6 +21,11 @@ public static class RecordParser
                 return Mbp1Struct.UnsafeReference(span);
             case RecordType.Mbp0:
                 return TradesStruct.UnsafeReference(span);
+            case RecordType.Cbbo1S:
+            case RecordType.Cbbo1M:
+            case RecordType.Bbo1S:
+            case RecordType.Bbo1M:
+                return Bbo1Struct.UnsafeReference(span);
             default:
                 throw new NotSupportedException($"unsupported type {type}");
         }

@@ -11,6 +11,15 @@ public struct CurrencyInlineArray
         return RecordParser.ParseAsciiPooled(this);
     }
 }
+[InlineArray(4)]
+public struct Byte4InlineArray
+{
+    private byte _element0;
+    public override string ToString()
+    {
+        return RecordParser.ParseAsciiPooled(this);
+    }
+}
 [InlineArray(7)]
 public struct Byte7InlineArray
 {

@@ -26,7 +26,7 @@ public class MetadataGetFields
             configuration["ApiKey"] ?? throw new InvalidProgramException("Missing ApiKey configuration"));
         var serviceProvider = serviceCollection.BuildServiceProvider();
         var client = serviceProvider.GetRequiredService<BentoHistoryClient>();
-        var fields = await client.MetadataListFields(SchemaId.Cmbp1, CancellationToken.None);
+        var fields = await client.MetadataListFields(SchemaId.Bbo1S, CancellationToken.None);
         Console.WriteLine(JsonSerializer.Serialize(fields, new JsonSerializerOptions() {WriteIndented = true}));
         
     }

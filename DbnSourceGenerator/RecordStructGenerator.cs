@@ -67,9 +67,9 @@ public partial struct {className}
     {
         if (type[type.Length - 1] == ']')
         {
-            var match = Regex.Match(type, "^char[(\\d+)]$");
+            var match = Regex.Match(type, @"^char\[(\d+)\]$");
             if (!match.Success)
-                throw new NotSupportedException($"Unsupported type: {type}");
+                throw new NotSupportedException($"Unsupported array type: '{type}'");
             var length = int.Parse(match.Groups[1].Value);
             return ($"Byte{length}InlineArray", length);
         }

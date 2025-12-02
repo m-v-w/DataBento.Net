@@ -64,6 +64,10 @@ public class DbnStreamReader : IDisposable, IAsyncDisposable
             case RecordType.Mbp0:
             case RecordType.Mbp1:
             case RecordType.Cmbp1:
+            case RecordType.Bbo1M:
+            case RecordType.Cbbo1M:
+            case RecordType.Bbo1S:
+            case RecordType.Cbbo1S:
             case RecordType.InstrumentDef:
                 _subscriptionMsgHandler.OnUpdate(recordType, msg);
                 break;

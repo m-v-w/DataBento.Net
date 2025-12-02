@@ -11,7 +11,7 @@ namespace DataBento.Example;
 public class TimeSeriesGetRange
 {
     private const string Dataset = "OPRA.PILLAR";
-    private static readonly SchemaId SchemaId = SchemaId.Cmbp1;
+    private static readonly SchemaId SchemaId = SchemaId.Cbbo1S;
     private const string Symbols = "TSLA  251031C00467500";
     public static void Run()
     {
@@ -31,8 +31,9 @@ public class TimeSeriesGetRange
         var serviceProvider = serviceCollection.BuildServiceProvider();
         var client = serviceProvider.GetRequiredService<BentoHistoryClient>();
         var (metadata, records) = await client.TimeSeriesGetRange(Dataset, SchemaId, 
-            DateOnly.FromDateTime(new DateTime(2025,10,30, 14,0,0, DateTimeKind.Utc)),
-            null, Symbols, SymbolType.RawSymbol, SymbolType.InstrumentId,100);
+            new DateTime(2025,10,30, 14,0,0, DateTimeKind.Utc),
+            new DateTime(2025,10,30, 16,0,0, DateTimeKind.Utc), 
+            "TSLA.OPT", SymbolType.Parent, 100);
         Console.WriteLine(metadata);
         foreach (var record in records)
         {
@@ -50,6 +51,14 @@ public class TimeSeriesGetRange
                     $"Bid: {q.BidDecimal}@{q.BidSz00} / Ask: {q.AskDecimal}@{q.AskSz00}");
                 continue;
             }
+            if (record is Bbo1Struct bbo)
+            {
+                Console.WriteLine(
+                    $"{TimestampUtils.UnixNanoToDateTime(bbo.TsRecv):O} {bbo.Header.InstrumentId} {bbo.Header.PublisherId} " +
+                    $"Bid: {bbo.BidDecimal}@{bbo.BidSz00} / Ask: {bbo.AskDecimal}@{bbo.AskSz00}");
+                continue;
+            }
+            Console.WriteLine("Unknown record type");
         }
     }
 }
