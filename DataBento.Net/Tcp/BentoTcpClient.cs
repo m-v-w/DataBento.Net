@@ -76,7 +76,7 @@ public class BentoTcpClient : BackgroundService, ISystemMsgHandler
     }
     private ILogger CreateLogger(string categoryName)
     {
-        return _loggerFactory.CreateLogger($"{categoryName}-{_host}:{Port}");
+        return _loggerFactory.CreateLogger($"DataBento.Net.Tcp.BentoTcpClient.{categoryName}-{_host}:{Port}");
     }
 
     private void PrintStats(DbnStreamReader reader)

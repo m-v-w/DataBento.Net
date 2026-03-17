@@ -141,7 +141,6 @@ public class DbnStreamReader : IDisposable, IAsyncDisposable
 
     private bool TryProcessSeq(in ReadOnlySequence<byte> sequence, out SequencePosition pos)
     {
-        Interlocked.Increment(ref _msgSeq);
         if (_metadata == null)
         {
             return TryProcessMetadata(sequence, out pos);
@@ -171,15 +170,26 @@ public class DbnStreamReader : IDisposable, IAsyncDisposable
                 {
                     PublishRecordInternal();
                 }
+
                 var buf = result.Buffer;
                 while (TryProcessSeq(buf, out var pos))
                 {
+                    Interlocked.Increment(ref _msgSeq);
                     buf = buf.Slice(pos);
                 }
+
                 reader.AdvanceTo(buf.Start, buf.End);
                 if (result.IsCompleted)
+                {
+                    _logger.LogInformation("Stream processing completed");
                     return;
+                }
             }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error processing stream");
+            throw;
         }
         finally
         {
