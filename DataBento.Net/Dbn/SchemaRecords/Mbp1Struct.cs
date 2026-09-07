@@ -1,4 +1,7 @@
-﻿namespace DataBento.Net.Dbn.SchemaRecords;
+﻿using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
+
+namespace DataBento.Net.Dbn.SchemaRecords;
 
 public partial struct Mbp1Struct
 {
@@ -13,4 +16,5 @@ public partial struct Mbp1Struct
     public RecordAction RecordAction => (RecordAction) Action;
     public RecordSide RecordSide => (RecordSide) Side;
     public RecordFlags RecordFlags => (RecordFlags) Flags;
+    
 }

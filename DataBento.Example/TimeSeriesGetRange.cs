@@ -30,14 +30,14 @@ public class TimeSeriesGetRange
             configuration["ApiKey"] ?? throw new InvalidProgramException("Missing ApiKey configuration"));
         var serviceProvider = serviceCollection.BuildServiceProvider();
         var client = serviceProvider.GetRequiredService<BentoHistoryClient>();
-        var (metadata, records) = await client.TimeSeriesGetRange(Dataset, SchemaId, 
+        var (metadata, records) = await client.TimeSeriesGetRange<Bbo1Struct>(Dataset, SchemaId, 
             new DateTime(2025,10,30, 14,0,0, DateTimeKind.Utc),
             new DateTime(2025,10,30, 16,0,0, DateTimeKind.Utc), 
             "TSLA.OPT", SymbolType.Parent, 100);
         Console.WriteLine(metadata);
         foreach (var record in records)
         {
-            if (record is InstrumentDefStructV1 e)
+            /*if (record is InstrumentDefStructV1 e)
             {
                 Console.WriteLine($"{TimestampUtils.UnixNanoToDateTime(e.Header.TsEvent):O} {e.Header.InstrumentId} {e.Header.PublisherId} " +
                                   $"{e.RawSymbol} {e.Currency} {e.Exchange} " +
@@ -50,7 +50,7 @@ public class TimeSeriesGetRange
                     $"{TimestampUtils.UnixNanoToDateTime(q.Header.TsEvent):O} {q.Header.InstrumentId} {q.Header.PublisherId} " +
                     $"Bid: {q.BidDecimal}@{q.BidSz00} / Ask: {q.AskDecimal}@{q.AskSz00}");
                 continue;
-            }
+            }*/
             if (record is Bbo1Struct bbo)
             {
                 Console.WriteLine(

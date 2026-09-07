@@ -57,6 +57,14 @@ public partial struct {className}
             throw new ArgumentException($""{className} struct data must be {{StructSize}} bytes"");
         return ref Unsafe.As<byte, {className}>(ref MemoryMarshal.GetReference(span));
     }}
+    public static T UnsafeRead<T>(ReadOnlySpan<byte> span) where T : struct
+    {{
+        if(span.Length != StructSize)
+            throw new ArgumentException($""{className} struct data must be {{StructSize}} bytes"");
+        if(typeof(T) != typeof({className}))
+            throw new InvalidProgramException($""Expected type {{typeof({className})}}, but got {{typeof(T)}}"");
+        return Unsafe.As<byte, T>(ref MemoryMarshal.GetReference(span));
+    }}
 }}
 ");
             // Add the source code to the compilation.

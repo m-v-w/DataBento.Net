@@ -1,0 +1,12 @@
+{
+  "$schema": "http://json.schemastore.org/launchsettings.json",
+  "profiles": {
+    "ParquetDownloader": {
+      "commandName": "Project",
+      "commandLineArgs": "OPRA.PILLAR \"SPX   260918C07700000\" 2026-09-01T00:00:00Z 2026-09-02T00:00:00Z test.parquet --tags=\"exchange=Opra\" --symbol-column=isin",
+      "environmentVariables": {
+        
+      }
+    }
+  }
+}

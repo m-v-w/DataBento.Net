@@ -82,4 +82,12 @@ public struct InstrumentDefStructV1
             throw new ArgumentException($"{nameof(InstrumentDefStructV1)} struct must be {StructSize} bytes");
         return ref Unsafe.As<byte, InstrumentDefStructV1>(ref MemoryMarshal.GetReference(span));
     }
+    public static T UnsafeRead<T>(ReadOnlySpan<byte> span) where T : struct
+    {
+        if(span.Length != StructSize)
+            throw new ArgumentException($"InstrumentDefStructV1 struct data must be {StructSize} bytes");
+        if(typeof(T) != typeof(InstrumentDefStructV1))
+            throw new InvalidProgramException($"Expected type {typeof(InstrumentDefStructV1)}, but got {typeof(T)}");
+        return Unsafe.As<byte, T>(ref MemoryMarshal.GetReference(span));
+    }
 }

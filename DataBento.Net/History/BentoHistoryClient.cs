@@ -38,9 +38,9 @@ public class BentoHistoryClient
             ?? throw new InvalidDataException("Failed to deserialize response");
     }
 
-    public async Task<(Metadata metadata, List<object> records)> TimeSeriesGetRange(string dataset, SchemaId schema, 
+    public async Task<(Metadata metadata, List<T> records)> TimeSeriesGetRange<T>(string dataset, SchemaId schema, 
         DateTime start, DateTime? end = null, string? symbols = null, SymbolType? symbolTypeIn = null,
-        int? limit = null, CancellationToken cancellationToken = default)
+        int? limit = null, CancellationToken cancellationToken = default) where T : struct
     {
         if(start.Kind != DateTimeKind.Utc)
             throw new ArgumentException("start must be in UTC", nameof(start));
@@ -69,7 +69,7 @@ public class BentoHistoryClient
         using var response = await httpClient.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
         response.EnsureSuccessStatusCode();
         await using var stream = await response.Content.ReadAsStreamAsync(cancellationToken);
-        await using var reader = new HistoryDbnReader(stream, _loggerFactory.CreateLogger("DbnReader"));
+        await using var reader = new HistoryDbnReader<T>(stream, _loggerFactory.CreateLogger("DbnReader"));
         await reader.Read(cancellationToken);
         return (reader.Metadata ?? throw new DbnSerializationError("No metadata in response"), reader.Records);
     }
