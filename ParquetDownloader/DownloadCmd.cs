@@ -1,8 +1,10 @@
 using System.CommandLine;
 using System.Runtime.InteropServices;
+using Apache.Arrow.Types;
 using DataBento.Net.Dbn;
 using DataBento.Net.Dbn.SchemaRecords;
 using DataBento.Net.History;
+using DataBento.Net.Utils;
 using ParquetSharp;
 
 namespace ParquetDownloader;
@@ -75,7 +77,7 @@ public class DownloadCmd
         var resolver = new InstrumentIdResolver(metadata);
         var columns = ((fixedTags?.Keys ?? Enumerable.Empty<string>()).Append(symbolColumn)
                 .Select(x => new Column(typeof(string), x)))
-            .Append(new Column(typeof(long), "time"))
+            .Append(new Column(typeof(long), "time", LogicalType.Timestamp(true, ParquetSharp.TimeUnit.Nanos)))
             .Concat(ValueColumns.Select(x => new Column(typeof(double?), x))).ToArray();
         using var fileWriter = new ParquetFileWriter(outputFile, columns, Compression.Zstd);
         var i = 0;

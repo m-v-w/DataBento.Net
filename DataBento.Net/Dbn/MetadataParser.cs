@@ -72,7 +72,7 @@ public static class MetadataParser
         var partialSymbols = ReadFixLenStringArray(symbolCStrLen, data, ref pos);
         var notFound = ReadFixLenStringArray(symbolCStrLen, data, ref pos);
         var mappings = ReadSymbolMappings(symbolCStrLen, data, ref pos);
-        if(pos != data.Length)
+        if(pos > data.Length || pos < data.Length - 8) // allow 8 bytes of padding
             throw new DbnSerializationError("Did not consume all data");
         var endLong = end == ulong.MaxValue ? long.MaxValue : checked((long)end);
         return new Metadata(version, dataset, schema, checked((long) start), endLong, limit, 

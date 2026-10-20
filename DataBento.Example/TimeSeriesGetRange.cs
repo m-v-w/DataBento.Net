@@ -10,9 +10,9 @@ namespace DataBento.Example;
 
 public class TimeSeriesGetRange
 {
-    private const string Dataset = "OPRA.PILLAR";
-    private static readonly SchemaId SchemaId = SchemaId.Cbbo1S;
-    private const string Symbols = "TSLA  251031C00467500";
+    private const string Dataset = "XEUR.EOBI"; //"OPRA.PILLAR";
+    private static readonly SchemaId SchemaId = SchemaId.Bbo1S;
+    private const string Symbols = "BAY SI 20261120 PS AM C 48.50 0";
     public static void Run()
     {
         TimeSeriesGetRangeExample().GetAwaiter().GetResult();
@@ -31,34 +31,15 @@ public class TimeSeriesGetRange
         var serviceProvider = serviceCollection.BuildServiceProvider();
         var client = serviceProvider.GetRequiredService<BentoHistoryClient>();
         var (metadata, records) = await client.TimeSeriesGetRange<Bbo1Struct>(Dataset, SchemaId, 
-            new DateTime(2025,10,30, 14,0,0, DateTimeKind.Utc),
-            new DateTime(2025,10,30, 16,0,0, DateTimeKind.Utc), 
-            "TSLA.OPT", SymbolType.Parent, 100);
+            new DateTime(2026,10,14, 14,0,0, DateTimeKind.Utc),
+            new DateTime(2026,10,14, 16,0,0, DateTimeKind.Utc), 
+            Symbols, SymbolType.RawSymbol, 100);
         Console.WriteLine(metadata);
-        foreach (var record in records)
+        foreach (var bbo in records)
         {
-            /*if (record is InstrumentDefStructV1 e)
-            {
-                Console.WriteLine($"{TimestampUtils.UnixNanoToDateTime(e.Header.TsEvent):O} {e.Header.InstrumentId} {e.Header.PublisherId} " +
-                                  $"{e.RawSymbol} {e.Currency} {e.Exchange} " +
-                                  $"{TimestampUtils.UnixNanoToDateTime(e.Activation):O} {TimestampUtils.UnixNanoToDateTime(e.Expiration):O}");
-                continue;
-            }
-            if (record is Mbp1Struct q)
-            {
-                Console.WriteLine(
-                    $"{TimestampUtils.UnixNanoToDateTime(q.Header.TsEvent):O} {q.Header.InstrumentId} {q.Header.PublisherId} " +
-                    $"Bid: {q.BidDecimal}@{q.BidSz00} / Ask: {q.AskDecimal}@{q.AskSz00}");
-                continue;
-            }*/
-            if (record is Bbo1Struct bbo)
-            {
-                Console.WriteLine(
-                    $"{TimestampUtils.UnixNanoToDateTime(bbo.TsRecv):O} {bbo.Header.InstrumentId} {bbo.Header.PublisherId} " +
-                    $"Bid: {bbo.BidDecimal}@{bbo.BidSz00} / Ask: {bbo.AskDecimal}@{bbo.AskSz00}");
-                continue;
-            }
-            Console.WriteLine("Unknown record type");
+            Console.WriteLine(
+                $"{TimestampUtils.UnixNanoToDateTime(bbo.TsRecv):O} {bbo.Header.InstrumentId} {bbo.Header.PublisherId} " +
+                $"Bid: {bbo.BidDecimal}@{bbo.BidSz00} / Ask: {bbo.AskDecimal}@{bbo.AskSz00}");
         }
     }
 }
