@@ -181,7 +181,7 @@ public class DbnStreamReader : IDisposable, IAsyncDisposable
                 reader.AdvanceTo(buf.Start, buf.End);
                 if (result.IsCompleted)
                 {
-                    _logger.LogInformation("Stream processing completed");
+                    _logger.LogDebug("Stream processing completed");
                     return;
                 }
             }
