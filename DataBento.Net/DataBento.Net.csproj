@@ -1,10 +1,10 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
     <PropertyGroup>
-        <TargetFramework>net9.0</TargetFramework>
+        <TargetFrameworks>net9.0;net10.0</TargetFrameworks>
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
-        <Version>0.0.13-alpha</Version>
+        <Version>0.0.14-alpha</Version>
         <Title>DataBento.Net databento.com client</Title>
         <Authors />
         <Description>databento.com client</Description>
@@ -27,7 +27,8 @@
     </ItemGroup>
 
     <ItemGroup>
-        <None Update="README.md" Pack="true" PackagePath="\"/>
+        <None Remove="README.md" />
+        <None Include="README.md" Pack="true" PackagePath=""/>
     </ItemGroup>
     <ItemGroup>
         <None Include="LICENSE" Pack="true" PackagePath=""/>
